@@ -1,21 +1,27 @@
-# 项目依赖
-# 月度利润核算系统
+﻿# CB Finance System unified dependencies
 
-# 数据处理
+# Web framework
+Flask==3.0.0
+Flask-SQLAlchemy==3.1.1
+Flask-Login==0.6.3
+Flask-Caching==2.1.0
+Werkzeug==3.0.1
+SQLAlchemy==2.0.23
+
+# LLM and environment
+zhipuai==2.0.1
+python-dotenv==1.0.0
+python-dateutil==2.8.2
+
+# Data processing
 pandas>=2.0.0
 openpyxl>=3.1.0
 xlsxwriter
+PyYAML>=6.0
 
-# PDF处理
+# PDF processing
 PyPDF2>=3.0.0
 pdfplumber>=0.10.0
 
-# 配置文件
-PyYAML>=6.0
-
-# 类型检查（可选）
-# mypy>=1.0.0
-
-# 测试（可选）
-# pytest>=7.0.0
-# pytest-cov>=4.0.0
+# Production server
+gunicorn==21.2.0

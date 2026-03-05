@@ -21,7 +21,7 @@
 
 ```bash
 cd web_app
-pip install -r requirements_web.txt
+pip install -r requirements.txt
 python app.py
 ```
 

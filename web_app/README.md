@@ -1,56 +1,48 @@
-# 跨境电商财务系统 - Web应用
+﻿# 璺ㄥ鐢靛晢璐㈠姟绯荤粺 - Web搴旂敤
 
-基于Flask的跨境电商财务管理Web应用，支持多平台收入核算、仓库成本管理和智能分析。
+鍩轰簬Flask鐨勮法澧冪數鍟嗚储鍔＄鐞哤eb搴旂敤锛屾敮鎸佸骞冲彴鏀跺叆鏍哥畻銆佷粨搴撴垚鏈鐞嗗拰鏅鸿兘鍒嗘瀽銆?
+## 鍔熻兘鐗规€?
+### 鉁?宸插疄鐜板姛鑳?- **澶氬钩鍙版敹鍏ユ牳绠?*锛氭敮鎸丄mazon銆乀emu銆丼HEIN銆侀€熷崠閫氱瓑骞冲彴
+- **浠撳簱鎴愭湰绠＄悊**锛氭敮鎸佸涓捣澶栦粨搴撴垚鏈眹鎬?- **鍒╂鼎璁＄畻**锛氭敹鍏?鎴愭湰=鍒╂鼎锛屾寜甯佺鑷姩璁＄畻
+- **Web鐣岄潰**锛氱幇浠ｅ寲鐨勫搷搴斿紡Web鐣岄潰
+- **鏅鸿兘鍒嗘瀽**锛氶泦鎴愭櫤璋盇I锛屾彁渚涜秼鍔垮垎鏋愩€佸紓甯告娴嬨€佹櫤鑳介棶绛?- **鏉冮檺绠＄悊**锛氱敤鎴疯璇佸拰鏉冮檺鎺у埗
 
-## 功能特性
+### 馃毀 寰呭畬鍠勫姛鑳?- 鏇村骞冲彴鐨勬枃浠惰В鏋愬櫒
+- 楂樼骇鎶ヨ〃鍔熻兘
+- 鏁版嵁瀵煎嚭浼樺寲
+- 鎬ц兘浼樺寲
 
-### ✅ 已实现功能
-- **多平台收入核算**：支持Amazon、Temu、SHEIN、速卖通等平台
-- **仓库成本管理**：支持多个海外仓库成本汇总
-- **利润计算**：收入-成本=利润，按币种自动计算
-- **Web界面**：现代化的响应式Web界面
-- **智能分析**：集成智谱AI，提供趋势分析、异常检测、智能问答
-- **权限管理**：用户认证和权限控制
+## 鎶€鏈爤
 
-### 🚧 待完善功能
-- 更多平台的文件解析器
-- 高级报表功能
-- 数据导出优化
-- 性能优化
+- **鍚庣**: Flask 3.0
+- **鏁版嵁搴?*: SQLite + SQLAlchemy
+- **鍓嶇**: Bootstrap 5 + Chart.js
+- **LLM**: 鏅鸿氨AI GLM-4
+- **璁よ瘉**: Flask-Login
 
-## 技术栈
-
-- **后端**: Flask 3.0
-- **数据库**: SQLite + SQLAlchemy
-- **前端**: Bootstrap 5 + Chart.js
-- **LLM**: 智谱AI GLM-4
-- **认证**: Flask-Login
-
-## 快速开始
-
-### 1. 安装依赖
+## 蹇€熷紑濮?
+### 1. 瀹夎渚濊禆
 
 ```bash
 cd web_app
-pip install -r requirements_web.txt
+pip install -r ../requirements.txt
 ```
 
-### 2. 配置环境变量
+### 2. 閰嶇疆鐜鍙橀噺
 
-复制`.env.example`为`.env`并填写配置：
+澶嶅埗`.env.example`涓篳.env`骞跺～鍐欓厤缃細
 
 ```bash
 cp .env.example .env
 ```
 
-编辑`.env`文件：
-```env
+缂栬緫`.env`鏂囦欢锛?```env
 FLASK_ENV=development
 SECRET_KEY=your-secret-key-here
 ZHIPU_API_KEY=your-zhipu-api-key-here
 ```
 
-### 3. 启动应用
+### 3. 鍚姩搴旂敤
 
 **Windows:**
 ```bash
@@ -62,186 +54,150 @@ start.bat
 python app.py
 ```
 
-### 4. 访问应用
+### 4. 璁块棶搴旂敤
 
-打开浏览器访问：http://localhost:5000
+鎵撳紑娴忚鍣ㄨ闂細http://localhost:5000
 
-**默认账号:**
-- 用户名: `admin`
-- 密码: `admin123`
+**榛樿璐﹀彿:**
+- 鐢ㄦ埛鍚? `admin`
+- 瀵嗙爜: `admin123`
 
-## 项目结构
+## 椤圭洰缁撴瀯
 
 ```
 web_app/
-├── app.py                    # Flask主应用
-├── config.py                 # 配置文件
-├── extensions.py             # Flask扩展
-├── requirements_web.txt      # 依赖列表
-├── .env.example              # 环境变量示例
-├── start.bat                 # Windows启动脚本
-│
-├── models/                   # 数据模型
-│   ├── user.py              # 用户模型
-│   ├── platform_revenue.py  # 平台收入模型
-│   ├── warehouse_cost.py    # 仓库成本模型
-│   └── profit_summary.py    # 利润汇总模型
-│
-├── routes/                   # 路由蓝图
-│   ├── main.py              # 主路由
-│   ├── upload.py            # 文件上传API
-│   ├── report.py            # 报表API
-│   ├── analysis.py          # 分析API
-│   └── auth.py              # 认证路由
-│
-├── services/                 # 服务层
-│   ├── file_service.py      # 文件处理服务
-│   ├── profit_service.py    # 利润计算服务
-│   └── llm_service.py       # LLM分析服务
-│
-├── templates/                # 模板文件
-│   ├── base.html            # 基础模板
-│   ├── index.html           # 首页
-│   ├── upload.html          # 上传页
-│   ├── report.html          # 报表页
-│   └── analysis.html        # 分析页
-│
-└── static/                   # 静态文件
-    ├── css/                 # 样式文件
-    ├── js/                  # JavaScript文件
-    └── img/                 # 图片文件
+鈹溾攢鈹€ app.py                    # Flask涓诲簲鐢?鈹溾攢鈹€ config.py                 # 閰嶇疆鏂囦欢
+鈹溾攢鈹€ extensions.py             # Flask鎵╁睍
+鈹溾攢鈹€ ../requirements.txt      # 渚濊禆鍒楄〃
+鈹溾攢鈹€ .env.example              # 鐜鍙橀噺绀轰緥
+鈹溾攢鈹€ start.bat                 # Windows鍚姩鑴氭湰
+鈹?鈹溾攢鈹€ models/                   # 鏁版嵁妯″瀷
+鈹?  鈹溾攢鈹€ user.py              # 鐢ㄦ埛妯″瀷
+鈹?  鈹溾攢鈹€ platform_revenue.py  # 骞冲彴鏀跺叆妯″瀷
+鈹?  鈹溾攢鈹€ warehouse_cost.py    # 浠撳簱鎴愭湰妯″瀷
+鈹?  鈹斺攢鈹€ profit_summary.py    # 鍒╂鼎姹囨€绘ā鍨?鈹?鈹溾攢鈹€ routes/                   # 璺敱钃濆浘
+鈹?  鈹溾攢鈹€ main.py              # 涓昏矾鐢?鈹?  鈹溾攢鈹€ upload.py            # 鏂囦欢涓婁紶API
+鈹?  鈹溾攢鈹€ report.py            # 鎶ヨ〃API
+鈹?  鈹溾攢鈹€ analysis.py          # 鍒嗘瀽API
+鈹?  鈹斺攢鈹€ auth.py              # 璁よ瘉璺敱
+鈹?鈹溾攢鈹€ services/                 # 鏈嶅姟灞?鈹?  鈹溾攢鈹€ file_service.py      # 鏂囦欢澶勭悊鏈嶅姟
+鈹?  鈹溾攢鈹€ profit_service.py    # 鍒╂鼎璁＄畻鏈嶅姟
+鈹?  鈹斺攢鈹€ llm_service.py       # LLM鍒嗘瀽鏈嶅姟
+鈹?鈹溾攢鈹€ templates/                # 妯℃澘鏂囦欢
+鈹?  鈹溾攢鈹€ base.html            # 鍩虹妯℃澘
+鈹?  鈹溾攢鈹€ index.html           # 棣栭〉
+鈹?  鈹溾攢鈹€ upload.html          # 涓婁紶椤?鈹?  鈹溾攢鈹€ report.html          # 鎶ヨ〃椤?鈹?  鈹斺攢鈹€ analysis.html        # 鍒嗘瀽椤?鈹?鈹斺攢鈹€ static/                   # 闈欐€佹枃浠?    鈹溾攢鈹€ css/                 # 鏍峰紡鏂囦欢
+    鈹溾攢鈹€ js/                  # JavaScript鏂囦欢
+    鈹斺攢鈹€ img/                 # 鍥剧墖鏂囦欢
 ```
 
-## API文档
+## API鏂囨。
 
-### 认证API
+### 璁よ瘉API
 
-- `POST /auth/login` - 登录
-- `GET /auth/logout` - 登出
-- `POST /auth/register` - 注册（管理员）
+- `POST /auth/login` - 鐧诲綍
+- `GET /auth/logout` - 鐧诲嚭
+- `POST /auth/register` - 娉ㄥ唽锛堢鐞嗗憳锛?
+### 涓婁紶API
 
-### 上传API
+- `POST /api/upload/platform` - 涓婁紶骞冲彴璐﹀崟
+- `POST /api/upload/warehouse` - 涓婁紶浠撳簱璐﹀崟
+- `POST /api/upload/batch` - 鎵归噺涓婁紶
 
-- `POST /api/upload/platform` - 上传平台账单
-- `POST /api/upload/warehouse` - 上传仓库账单
-- `POST /api/upload/batch` - 批量上传
+### 鎶ヨ〃API
 
-### 报表API
+- `GET /api/report/monthly` - 鑾峰彇鏈堝害鎶ヨ〃
+- `GET /api/report/revenue` - 鑾峰彇鏀跺叆鎶ヨ〃
+- `GET /api/report/cost` - 鑾峰彇鎴愭湰鎶ヨ〃
+- `POST /api/report/export/excel` - 瀵煎嚭Excel
+- `GET /api/report/statistics` - 鑾峰彇缁熻鏁版嵁
 
-- `GET /api/report/monthly` - 获取月度报表
-- `GET /api/report/revenue` - 获取收入报表
-- `GET /api/report/cost` - 获取成本报表
-- `POST /api/report/export/excel` - 导出Excel
-- `GET /api/report/statistics` - 获取统计数据
+### 鍒嗘瀽API
 
-### 分析API
+- `POST /api/analysis/trend` - 瓒嬪娍鍒嗘瀽
+- `POST /api/analysis/anomaly` - 寮傚父妫€娴?- `POST /api/analysis/report` - 鐢熸垚鎶ュ憡
+- `POST /api/analysis/qa` - 鏅鸿兘闂瓟
 
-- `POST /api/analysis/trend` - 趋势分析
-- `POST /api/analysis/anomaly` - 异常检测
-- `POST /api/analysis/report` - 生成报告
-- `POST /api/analysis/qa` - 智能问答
+## 浣跨敤鎸囧崡
 
-## 使用指南
+### 1. 涓婁紶骞冲彴璐﹀崟
 
-### 1. 上传平台账单
+1. 鐐瑰嚮"鏂囦欢涓婁紶"鑿滃崟
+2. 閫夋嫨骞冲彴绫诲瀷锛圓mazon/Temu/SHEIN/閫熷崠閫氾級
+3. 閫夋嫨鏂囦欢骞朵笂浼?4. 绯荤粺鑷姩瑙ｆ瀽骞朵繚瀛樻暟鎹?
+### 2. 涓婁紶浠撳簱璐﹀崟
 
-1. 点击"文件上传"菜单
-2. 选择平台类型（Amazon/Temu/SHEIN/速卖通）
-3. 选择文件并上传
-4. 系统自动解析并保存数据
+1. 鐐瑰嚮"鏂囦欢涓婁紶"鑿滃崟
+2. 閫夋嫨浠撳簱绫诲瀷
+3. 涓婁紶浠撳簱璐﹀崟鏂囦欢
+4. 绯荤粺鑷姩瑙ｆ瀽鎴愭湰鏁版嵁
 
-### 2. 上传仓库账单
+### 3. 鏌ョ湅鎶ヨ〃
 
-1. 点击"文件上传"菜单
-2. 选择仓库类型
-3. 上传仓库账单文件
-4. 系统自动解析成本数据
+1. 鐐瑰嚮"鎶ヨ〃鏌ョ湅"鑿滃崟
+2. 閫夋嫨鏈堜唤绛涢€?3. 鏌ョ湅鏀跺叆銆佹垚鏈€佸埄娑︽暟鎹?4. 鍙鍑篍xcel鎶ヨ〃
 
-### 3. 查看报表
+### 4. 鏅鸿兘鍒嗘瀽
 
-1. 点击"报表查看"菜单
-2. 选择月份筛选
-3. 查看收入、成本、利润数据
-4. 可导出Excel报表
+1. 鐐瑰嚮"鏅鸿兘鍒嗘瀽"鑿滃崟
+2. 閫夋嫨鍒嗘瀽绫诲瀷锛?   - **瓒嬪娍鍒嗘瀽**锛氬垎鏋愬埄娑﹁秼鍔垮拰鍙樺寲
+   - **寮傚父妫€娴?*锛氭娴嬪紓甯镐氦鏄?   - **鐢熸垚鎶ュ憡**锛氳嚜鍔ㄧ敓鎴愭湀搴︽姤鍛?   - **鏅鸿兘闂瓟**锛氳嚜鐒惰瑷€鎻愰棶
 
-### 4. 智能分析
+## 閰嶇疆璇存槑
 
-1. 点击"智能分析"菜单
-2. 选择分析类型：
-   - **趋势分析**：分析利润趋势和变化
-   - **异常检测**：检测异常交易
-   - **生成报告**：自动生成月度报告
-   - **智能问答**：自然语言提问
+### 鏁版嵁搴撻厤缃?
+榛樿浣跨敤SQLite锛屾暟鎹瓨鍌ㄥ湪`finance.db`鏂囦欢涓€?
+### LLM閰嶇疆
 
-## 配置说明
+闇€瑕佺敵璇锋櫤璋盇I鐨凙PI瀵嗛挜锛?1. 璁块棶 https://open.bigmodel.cn/
+2. 娉ㄥ唽璐﹀彿骞剁敵璇稟PI瀵嗛挜
+3. 灏嗗瘑閽ュ～鍏.env`鏂囦欢
 
-### 数据库配置
+### 鏂囦欢涓婁紶閰嶇疆
 
-默认使用SQLite，数据存储在`finance.db`文件中。
+- 鏈€澶ф枃浠跺ぇ灏忥細16MB
+- 鏀寔鏍煎紡锛?csv, .xlsx, .xls
+- 涓婁紶鐩綍锛歚uploads/`
 
-### LLM配置
+## 寮€鍙戞寚鍗?
+### 娣诲姞鏂板钩鍙拌В鏋愬櫒
 
-需要申请智谱AI的API密钥：
-1. 访问 https://open.bigmodel.cn/
-2. 注册账号并申请API密钥
-3. 将密钥填入`.env`文件
+1. 鍦╜services/file_service.py`涓坊鍔犺В鏋愭柟娉?2. 鍦╜parsers`瀛楀吀涓敞鍐?3. 娴嬭瘯瑙ｆ瀽閫昏緫
 
-### 文件上传配置
+### 娣诲姞鏂扮殑鍒嗘瀽鍔熻兘
 
-- 最大文件大小：16MB
-- 支持格式：.csv, .xlsx, .xls
-- 上传目录：`uploads/`
+1. 鍦╜services/llm_service.py`涓坊鍔犲垎鏋愭柟娉?2. 鍦╜routes/analysis.py`涓坊鍔燗PI绔偣
+3. 鍦ㄥ墠绔坊鍔犲搴旂晫闈?
+## 鏁呴殰鎺掓煡
 
-## 开发指南
+### 甯歌闂
 
-### 添加新平台解析器
+**Q: 鍚姩鏃舵姤閿?鎵句笉鍒版ā鍧?**
+A: 纭繚宸插畨瑁呮墍鏈変緷璧栵細`pip install -r ../requirements.txt`
 
-1. 在`services/file_service.py`中添加解析方法
-2. 在`parsers`字典中注册
-3. 测试解析逻辑
+**Q: 鐧诲綍澶辫触**
+A: 妫€鏌ユ暟鎹簱鏄惁姝ｇ‘鍒濆鍖栵紝榛樿璐﹀彿锛歛dmin/admin123
 
-### 添加新的分析功能
+**Q: LLM鍒嗘瀽澶辫触**
+A: 妫€鏌.env`鏂囦欢涓殑`ZHIPU_API_KEY`鏄惁姝ｇ‘
 
-1. 在`services/llm_service.py`中添加分析方法
-2. 在`routes/analysis.py`中添加API端点
-3. 在前端添加对应界面
+**Q: 鏂囦欢涓婁紶澶辫触**
+A: 妫€鏌ユ枃浠舵牸寮忔槸鍚︽敮鎸侊紝鏂囦欢澶у皬鏄惁瓒呰繃16MB
 
-## 故障排查
+## 瀹夊叏寤鸿
 
-### 常见问题
-
-**Q: 启动时报错"找不到模块"**
-A: 确保已安装所有依赖：`pip install -r requirements_web.txt`
-
-**Q: 登录失败**
-A: 检查数据库是否正确初始化，默认账号：admin/admin123
-
-**Q: LLM分析失败**
-A: 检查`.env`文件中的`ZHIPU_API_KEY`是否正确
-
-**Q: 文件上传失败**
-A: 检查文件格式是否支持，文件大小是否超过16MB
-
-## 安全建议
-
-1. **修改默认密码**：首次登录后立即修改admin密码
-2. **设置强密钥**：在`.env`中设置复杂的`SECRET_KEY`
-3. **限制访问**：生产环境中设置防火墙规则
-4. **定期备份**：定期备份`finance.db`数据库文件
-
-## 更新日志
+1. **淇敼榛樿瀵嗙爜**锛氶娆＄櫥褰曞悗绔嬪嵆淇敼admin瀵嗙爜
+2. **璁剧疆寮哄瘑閽?*锛氬湪`.env`涓缃鏉傜殑`SECRET_KEY`
+3. **闄愬埗璁块棶**锛氱敓浜х幆澧冧腑璁剧疆闃茬伀澧欒鍒?4. **瀹氭湡澶囦唤**锛氬畾鏈熷浠絗finance.db`鏁版嵁搴撴枃浠?
+## 鏇存柊鏃ュ織
 
 ### v1.0.0 (2026-03-03)
-- ✅ 初始版本发布
-- ✅ 实现核心功能：收入核算、成本管理、利润计算
-- ✅ Web界面和API接口
-- ✅ LLM智能分析集成
-- ✅ 用户认证和权限管理
+- 鉁?鍒濆鐗堟湰鍙戝竷
+- 鉁?瀹炵幇鏍稿績鍔熻兘锛氭敹鍏ユ牳绠椼€佹垚鏈鐞嗐€佸埄娑﹁绠?- 鉁?Web鐣岄潰鍜孉PI鎺ュ彛
+- 鉁?LLM鏅鸿兘鍒嗘瀽闆嗘垚
+- 鉁?鐢ㄦ埛璁よ瘉鍜屾潈闄愮鐞?
+## 璁稿彲璇?
+鏈」鐩粎渚涘唴閮ㄤ娇鐢ㄣ€?
+## 鑱旂郴鏂瑰紡
 
-## 许可证
-
-本项目仅供内部使用。
-
-## 联系方式
-
-如有问题，请联系开发团队。
+濡傛湁闂锛岃鑱旂郴寮€鍙戝洟闃熴€?

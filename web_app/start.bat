@@ -1,4 +1,5 @@
 @echo off
+cd /d %~dp0
 echo ================================
 echo 跨境电商财务系统 - 启动脚本
 echo ================================
@@ -22,7 +23,7 @@ if not exist ".env" (
 
 REM 安装依赖
 echo 正在检查依赖...
-pip install -r requirements_web.txt --quiet
+pip install -r ..\requirements.txt --quiet
 
 REM 创建上传目录
 if not exist "uploads" mkdir uploads
