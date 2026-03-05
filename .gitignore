@@ -17,6 +17,8 @@ env/
 instance/
 uploads/
 web_app/uploads/
+web_app/instance/
+web_app/output/
 .env
 .env.*
 
