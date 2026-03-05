@@ -1,0 +1,33 @@
+# Web框架
+Flask==3.0.0
+Flask-SQLAlchemy==3.1.1
+Flask-Login==0.6.3
+Flask-Caching==2.1.0
+Werkzeug==3.0.1
+
+# 数据库
+SQLAlchemy==2.0.23
+
+# LLM集成
+zhipuai==2.0.1
+
+# 生产服务器
+gunicorn==21.2.0
+
+# 环境变量
+python-dotenv==1.0.0
+
+# 数据处理（复用现有）
+pandas>=2.0.0
+openpyxl>=3.1.0
+xlsxwriter
+
+# PDF处理
+PyPDF2>=3.0.0
+pdfplumber>=0.10.0
+
+# 配置文件
+PyYAML>=6.0
+
+# 其他工具
+python-dateutil==2.8.2

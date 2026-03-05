@@ -1,0 +1,277 @@
+{% extends 'base.html' %}
+
+{% block title %}报表查看 - 跨境电商财务系统{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- 筛选器 -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-body">
+                    <form id="filterForm" class="row g-3">
+                        <div class="col-md-3">
+                            <label for="monthFilter" class="form-label">月份</label>
+                            <select class="form-select" id="monthFilter" name="month">
+                                <option value="">全部月份</option>
+                                {% for month in months %}
+                                <option value="{{ month }}" {% if month == selected_month %}selected{% endif %}>{{ month }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="platformFilter" class="form-label">平台</label>
+                            <select class="form-select" id="platformFilter" name="platform">
+                                <option value="">全部平台</option>
+                                {% for platform in platforms %}
+                                <option value="{{ platform }}" {% if platform == selected_platform %}selected{% endif %}>{{ platform }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="warehouseFilter" class="form-label">仓库</label>
+                            <select class="form-select" id="warehouseFilter" name="warehouse">
+                                <option value="">全部仓库</option>
+                                {% for warehouse in warehouses %}
+                                <option value="{{ warehouse }}" {% if warehouse == selected_warehouse %}selected{% endif %}>{{ warehouse }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-1 d-flex align-items-end">
+                            <button type="submit" class="btn btn-outline-primary w-100" id="applyFilterBtn">
+                                <i class="bi bi-funnel"></i> 筛选
+                            </button>
+                        </div>
+                        <div class="col-md-2 d-flex align-items-end">
+                            <button type="button" class="btn btn-primary w-100" id="exportBtn">
+                                <i class="bi bi-download"></i> 导出Excel
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 利润汇总 -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0"><i class="bi bi-file-earmark-bar-graph"></i> 利润汇总</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>月份</th>
+                                    <th>币种</th>
+                                    <th>总收入</th>
+                                    <th>总成本</th>
+                                    <th>总利润</th>
+                                    <th>利润率</th>
+                                    <th>支出率</th>
+                                    <th>核对</th>
+                                    <th>店铺数</th>
+                                    <th>平台数</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for summary in profit_summaries %}
+                                <tr>
+                                    {% set expected_profit = summary.total_revenue - summary.total_cost %}
+                                    {% set diff = (expected_profit - summary.profit)|abs %}
+                                    <td>{{ summary.year_month }}</td>
+                                    <td>{{ summary.currency }}</td>
+                                    <td>{{ summary.currency }} {{ "%.2f"|format(summary.total_revenue) }}</td>
+                                    <td>{{ summary.currency }} {{ "%.2f"|format(summary.total_cost) }}</td>
+                                    <td>{{ summary.currency }} {{ "%.2f"|format(summary.profit) }}</td>
+                                    <td>{{ "%.2f"|format(summary.profit_margin) }}%</td>
+                                    <td>{{ "%.2f"|format(summary.total_cost / summary.total_revenue * 100 if summary.total_revenue else 0) }}%</td>
+                                    <td>
+                                        {% if diff <= 0.01 %}
+                                        <span class="badge bg-success">一致</span>
+                                        {% else %}
+                                        <span class="badge bg-danger">异常</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ summary.store_count }}</td>
+                                    <td>{{ summary.platform_count }}</td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="10" class="text-center text-muted">
+                                        暂无数据
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- 分页 -->
+                    <nav>
+                        <ul class="pagination justify-content-center">
+                            <li class="page-item disabled">
+                                <a class="page-link" href="#">上一页</a>
+                            </li>
+                            <li class="page-item active">
+                                <a class="page-link" href="#">1</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="#">下一页</a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 收入明细 -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0"><i class="bi bi-currency-dollar"></i> 收入明细</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>月份</th>
+                                    <th>平台</th>
+                                    <th>店铺</th>
+                                    <th>币种</th>
+                                    <th>净收入</th>
+                                    <th>交易数</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for revenue in revenue_data %}
+                                <tr>
+                                    {% set net_income = revenue.net_settlement if revenue.net_settlement is not none else revenue.gross_sales %}
+                                    <td>{{ revenue.year_month }}</td>
+                                    <td>{{ revenue.platform }}</td>
+                                    <td>{{ revenue.store_name }}</td>
+                                    <td>{{ revenue.currency }}</td>
+                                    <td>{{ revenue.currency }} {{ "%.2f"|format(net_income) }}</td>
+                                    <td>{{ revenue.transaction_count }}</td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted">
+                                        暂无数据
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 成本明细 -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0"><i class="bi bi-cash-coin"></i> 成本明细</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>月份</th>
+                                    <th>仓库</th>
+                                    <th>区域</th>
+                                    <th>币种</th>
+                                    <th>总支出</th>
+                                    <th>记录数</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for cost in cost_data %}
+                                <tr>
+                                    {% set total_expense = cost.total_cost if (cost.total_cost is not none and cost.total_cost != 0) else cost.other_cost %}
+                                    <td>{{ cost.year_month }}</td>
+                                    <td>{{ cost.warehouse_name }}</td>
+                                    <td>{{ cost.warehouse_region }}</td>
+                                    <td>{{ cost.currency }}</td>
+                                    <td>{{ cost.currency }} {{ "%.2f"|format(total_expense) }}</td>
+                                    <td>{{ cost.record_count }}</td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted">
+                                        暂无数据
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const filterForm = document.getElementById('filterForm');
+    filterForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const params = new URLSearchParams();
+        const month = document.getElementById('monthFilter').value;
+        const platform = document.getElementById('platformFilter').value;
+        const warehouse = document.getElementById('warehouseFilter').value;
+        if (month) params.set('month', month);
+        if (platform) params.set('platform', platform);
+        if (warehouse) params.set('warehouse', warehouse);
+        const query = params.toString();
+        window.location.href = query ? `/report?${query}` : '/report';
+    });
+
+    // 导出功能
+    const exportBtn = document.getElementById('exportBtn');
+    exportBtn.addEventListener('click', function() {
+        fetch('/api/report/export/excel', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                year_month: document.getElementById('monthFilter').value
+            })
+        })
+        .then(async response => {
+            const contentType = response.headers.get('Content-Type') || '';
+            if (!response.ok || contentType.includes('application/json')) {
+                const data = await response.json().catch(() => ({ error: '导出失败' }));
+                throw new Error(data.error || '导出失败');
+            }
+            return response.blob();
+        })
+        .then(blob => {
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = '财务报表.xlsx';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+        })
+        .catch(error => {
+            alert('导出失败: ' + error.message);
+        });
+    });
+});
+</script>
+{% endblock %}

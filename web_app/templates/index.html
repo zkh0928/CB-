@@ -1,0 +1,604 @@
+{% extends 'base.html' %}
+
+{% block title %}首页 - 跨境电商财务系统{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- 统计卡片 -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h5 class="card-title">总收入</h5>
+                    {% if multi_currency %}
+                    <h2 class="card-text">多币种</h2>
+                    <small>请看下方按币种汇总</small>
+                    {% else %}
+                    <h2 class="card-text">{{ single_currency }} {{ "%.2f"|format(total_revenue) }}</h2>
+                    <small>单币种口径</small>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-danger text-white">
+                <div class="card-body">
+                    <h5 class="card-title">总成本</h5>
+                    {% if multi_currency %}
+                    <h2 class="card-text">多币种</h2>
+                    <small>请看下方按币种汇总</small>
+                    {% else %}
+                    <h2 class="card-text">{{ single_currency }} {{ "%.2f"|format(total_cost) }}</h2>
+                    <small>单币种口径</small>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h5 class="card-title">总利润</h5>
+                    {% if multi_currency %}
+                    <h2 class="card-text">多币种</h2>
+                    <small>请看下方按币种汇总</small>
+                    {% else %}
+                    <h2 class="card-text">{{ single_currency }} {{ "%.2f"|format(total_profit) }}</h2>
+                    <small>单币种口径</small>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <h5 class="card-title">利润率</h5>
+                    {% if multi_currency %}
+                    <h2 class="card-text">--</h2>
+                    <small>多币种不直接计算统一利润率</small>
+                    {% else %}
+                    <h2 class="card-text">{{ "%.2f"|format(total_profit/total_revenue*100 if total_revenue else 0) }}%</h2>
+                    <small>单币种口径</small>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if currency_overview %}
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">按币种汇总（收入 - 成本 = 利润）</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped mb-0">
+                            <thead>
+                                <tr>
+                                    <th>币种</th>
+                                    <th>收入</th>
+                                    <th>成本</th>
+                                    <th>利润</th>
+                                    <th>支出率</th>
+                                    <th>利润率</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in currency_overview %}
+                                <tr>
+                                    <td>{{ item.currency }}</td>
+                                    <td>{{ item.currency }} {{ "%.2f"|format(item.revenue) }}</td>
+                                    <td>{{ item.currency }} {{ "%.2f"|format(item.cost) }}</td>
+                                    <td>{{ item.currency }} {{ "%.2f"|format(item.profit) }}</td>
+                                    <td>{{ "%.2f"|format(item.cost / item.revenue * 100 if item.revenue else 0) }}%</td>
+                                    <td>{{ "%.2f"|format(item.profit / item.revenue * 100 if item.revenue else 0) }}%</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- 利润趋势图 -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title">利润趋势</h5>
+                    <div id="profitChartToolbar" class="chart-toolbar mt-2"></div>
+                </div>
+                <div class="card-body">
+                    <div class="chart-area chart-area-tall">
+                        <canvas id="profitChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title">平台收入分布</h5>
+                </div>
+                <div class="card-body">
+                    <div class="chart-area">
+                        <canvas id="platformChart"></canvas>
+                    </div>
+                    <div id="platformTopList" class="platform-top-list mt-3"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 最近活动 -->
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title">最近上传</h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group">
+                        {% if recent_profits %}
+                        {% for profit in recent_profits %}
+                        <div class="list-group-item list-group-item-action">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1">{{ profit.year_month }}</h6>
+                                <small class="text-muted">利润: ¥{{ "%.2f"|format(profit.profit) }}</small>
+                            </div>
+                            <p class="mb-1">收入: ¥{{ "%.2f"|format(profit.total_revenue) }} | 成本: ¥{{ "%.2f"|format(profit.total_cost) }}</p>
+                        </div>
+                        {% endfor %}
+                        {% else %}
+                        <div class="list-group-item text-center text-muted">
+                            暂无数据
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title">仓库成本分布</h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group">
+                        {% if warehouse_stats %}
+                        {% for stat in warehouse_stats %}
+                        <div class="list-group-item list-group-item-action">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1">{{ stat.label }}</h6>
+                                <small class="text-muted">{{ stat.currency }} {{ "%.2f"|format(stat.total) }}</small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                        {% else %}
+                        <div class="list-group-item text-center text-muted">
+                            暂无数据
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.chart-area {
+    position: relative;
+    width: 100%;
+    height: 320px;
+}
+
+.chart-area.chart-area-tall {
+    height: 360px;
+}
+
+.chart-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+}
+
+.chart-toolbar .form-select {
+    width: auto;
+    min-width: 160px;
+    padding-top: 0.25rem;
+    padding-bottom: 0.25rem;
+    font-size: 0.88rem;
+}
+
+.chart-toolbar .hint {
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+}
+
+.platform-top-list {
+    display: grid;
+    gap: 0.45rem;
+}
+
+.platform-top-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.9rem;
+    color: var(--ink);
+}
+
+.platform-top-item .rank {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.35rem;
+    height: 1.35rem;
+    margin-right: 0.45rem;
+    border-radius: 999px;
+    background: rgba(15, 118, 110, 0.14);
+    color: var(--primary-deep);
+    font-weight: 700;
+    font-size: 0.78rem;
+}
+
+.platform-top-item .value {
+    color: var(--ink-soft);
+    white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+    .chart-area {
+        height: 260px;
+    }
+
+    .chart-area.chart-area-tall {
+        height: 300px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const palette = [
+        '#0f766e',
+        '#f97316',
+        '#2f9e44',
+        '#155e75',
+        '#d35400',
+        '#6c5ce7',
+        '#b45309',
+        '#0ea5a4',
+    ];
+
+    const formatter = new Intl.NumberFormat('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const compactFormatter = new Intl.NumberFormat('zh-CN', { notation: 'compact', maximumFractionDigits: 2 });
+
+    function formatNum(value) {
+        const num = Number(value || 0);
+        return Number.isFinite(num) ? formatter.format(num) : '0.00';
+    }
+
+    function formatCompact(value) {
+        const num = Number(value || 0);
+        return Number.isFinite(num) ? compactFormatter.format(num) : '0';
+    }
+
+    function escapeHtml(value) {
+        return String(value || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    const profitRows = [
+        {% for p in recent_profits %}
+        {
+            year_month: {{ p.year_month|tojson|safe }},
+            currency: {{ p.currency|tojson|safe }},
+            profit: Number({{ p.profit or 0 }}),
+            profit_margin: Number({{ p.profit_margin or 0 }})
+        },
+        {% endfor %}
+    ];
+
+    const profitCanvas = document.getElementById('profitChart');
+    const profitChartToolbar = document.getElementById('profitChartToolbar');
+    if (profitCanvas) {
+        if (!profitRows.length) {
+            profitCanvas.parentElement.innerHTML = '<div class="text-center text-muted py-5">暂无可用的利润趋势数据</div>';
+            if (profitChartToolbar) {
+                profitChartToolbar.innerHTML = '';
+            }
+        } else {
+            profitRows.sort((a, b) => String(a.year_month).localeCompare(String(b.year_month)));
+            const months = [...new Set(profitRows.map(row => row.year_month))];
+            const currencies = [...new Set(profitRows.map(row => row.currency || 'UNKNOWN'))];
+
+            let selectedCurrency = currencies.length > 1 ? currencies[0] : (currencies[0] || 'UNKNOWN');
+            let profitChart = null;
+
+            if (profitChartToolbar) {
+                if (currencies.length > 1) {
+                    const options = currencies.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+                    profitChartToolbar.innerHTML = `
+                        <label for="profitCurrencyFilter" class="mb-0">币种：</label>
+                        <select id="profitCurrencyFilter" class="form-select form-select-sm">
+                            ${options}
+                            <option value="ALL">全部币种（对比）</option>
+                        </select>
+                        <span class="hint">默认单币种展示，避免多币种量纲差异影响可读性</span>
+                    `;
+                } else {
+                    profitChartToolbar.innerHTML = `<span class="hint">当前币种：${escapeHtml(selectedCurrency)}</span>`;
+                }
+            }
+
+            function buildProfitDatasets(targetCurrency) {
+                const targetCurrencies = targetCurrency === 'ALL' ? currencies : [targetCurrency];
+                const datasets = targetCurrencies.map((currency, index) => {
+                    const color = palette[index % palette.length];
+                    return {
+                        label: `${currency} 利润`,
+                        data: months.map(month => {
+                            const row = profitRows.find(item => item.year_month === month && (item.currency || 'UNKNOWN') === currency);
+                            return row ? Number(row.profit || 0) : null;
+                        }),
+                        borderColor: color,
+                        backgroundColor: `${color}33`,
+                        borderWidth: 2,
+                        pointRadius: 3,
+                        pointHoverRadius: 5,
+                        tension: 0.25,
+                        spanGaps: true,
+                        yAxisID: 'y'
+                    };
+                });
+
+                if (targetCurrencies.length === 1) {
+                    const currency = targetCurrencies[0];
+                    datasets.push({
+                        label: `${currency} 利润率(%)`,
+                        data: months.map(month => {
+                            const row = profitRows.find(item => item.year_month === month && (item.currency || 'UNKNOWN') === currency);
+                            return row ? Number(row.profit_margin || 0) : null;
+                        }),
+                        type: 'line',
+                        borderColor: '#b45309',
+                        backgroundColor: 'rgba(180, 83, 9, 0.18)',
+                        borderDash: [6, 4],
+                        borderWidth: 2,
+                        pointRadius: 2,
+                        pointHoverRadius: 4,
+                        tension: 0.3,
+                        spanGaps: true,
+                        yAxisID: 'y1'
+                    });
+                }
+                return datasets;
+            }
+
+            function renderProfitChart(targetCurrency) {
+                const datasets = buildProfitDatasets(targetCurrency);
+                if (profitChart) {
+                    profitChart.destroy();
+                }
+
+                profitChart = new Chart(profitCanvas.getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels: months,
+                        datasets: datasets
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: {
+                            mode: 'index',
+                            intersect: false
+                        },
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                labels: {
+                                    usePointStyle: true,
+                                    pointStyle: 'line'
+                                }
+                            },
+                            title: {
+                                display: true,
+                                text: targetCurrency === 'ALL' ? '月度利润趋势（全部币种对比）' : `月度利润趋势（${targetCurrency}）`,
+                                color: '#1b2a34'
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        const value = Number(context.parsed.y || 0);
+                                        if (context.dataset.yAxisID === 'y1') {
+                                            return `${context.dataset.label}: ${value.toFixed(2)}%`;
+                                        }
+                                        return `${context.dataset.label}: ${formatNum(value)}`;
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                grid: {
+                                    color: 'rgba(27, 42, 52, 0.08)'
+                                },
+                                ticks: {
+                                    color: '#425564'
+                                }
+                            },
+                            y: {
+                                beginAtZero: false,
+                                grid: {
+                                    color: 'rgba(27, 42, 52, 0.08)'
+                                },
+                                ticks: {
+                                    color: '#425564',
+                                    callback: function(value) {
+                                        return formatCompact(value);
+                                    }
+                                },
+                                title: {
+                                    display: true,
+                                    text: '利润'
+                                }
+                            },
+                            y1: {
+                                display: targetCurrency !== 'ALL' && currencies.length >= 1,
+                                position: 'right',
+                                grid: {
+                                    drawOnChartArea: false
+                                },
+                                ticks: {
+                                    color: '#8c4a04',
+                                    callback: function(value) {
+                                        return `${value}%`;
+                                    }
+                                },
+                                title: {
+                                    display: targetCurrency !== 'ALL' && currencies.length >= 1,
+                                    text: '利润率(%)'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            renderProfitChart(selectedCurrency);
+
+            const profitCurrencyFilter = document.getElementById('profitCurrencyFilter');
+            if (profitCurrencyFilter) {
+                profitCurrencyFilter.value = selectedCurrency;
+                profitCurrencyFilter.addEventListener('change', function() {
+                    selectedCurrency = this.value;
+                    renderProfitChart(selectedCurrency);
+                });
+            }
+        }
+    }
+
+    const platformRows = [
+        {% for s in platform_stats %}
+        {
+            label: {{ s.label|tojson|safe }},
+            total_revenue: Number({{ s.total_revenue or 0 }})
+        },
+        {% endfor %}
+    ].filter(item => Number.isFinite(item.total_revenue) && item.total_revenue >= 0);
+
+    const platformCanvas = document.getElementById('platformChart');
+    const platformTopList = document.getElementById('platformTopList');
+
+    if (platformCanvas) {
+        if (!platformRows.length) {
+            platformCanvas.parentElement.innerHTML = '<div class="text-center text-muted py-5">暂无可用的平台收入数据</div>';
+            if (platformTopList) {
+                platformTopList.innerHTML = '';
+            }
+        } else {
+            const sorted = platformRows.sort((a, b) => b.total_revenue - a.total_revenue);
+            const topRows = sorted.slice(0, 8);
+            const extraRows = sorted.slice(8);
+            const extraSum = extraRows.reduce((sum, item) => sum + Number(item.total_revenue || 0), 0);
+            if (extraSum > 0) {
+                topRows.push({ label: '其他', total_revenue: extraSum });
+            }
+
+            const totalRevenue = topRows.reduce((sum, item) => sum + Number(item.total_revenue || 0), 0);
+
+            new Chart(platformCanvas.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: topRows.map(item => item.label),
+                    datasets: [{
+                        label: '收入',
+                        data: topRows.map(item => item.total_revenue),
+                        borderRadius: 8,
+                        borderSkipped: false,
+                        backgroundColor: topRows.map((_, index) => `${palette[index % palette.length]}CC`),
+                        maxBarThickness: 22
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'y',
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        title: {
+                            display: true,
+                            text: '平台收入排行（前8 + 其他）',
+                            color: '#1b2a34'
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const value = Number(context.parsed.x || 0);
+                                    const ratio = totalRevenue > 0 ? (value / totalRevenue * 100) : 0;
+                                    return `收入 ${formatNum(value)}（${ratio.toFixed(2)}%）`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(27, 42, 52, 0.08)'
+                            },
+                            ticks: {
+                                color: '#425564',
+                                callback: function(value) {
+                                    return formatCompact(value);
+                                }
+                            }
+                        },
+                        y: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                color: '#425564'
+                            }
+                        }
+                    }
+                }
+            });
+
+            if (platformTopList) {
+                platformTopList.innerHTML = topRows.slice(0, 5).map((item, index) => {
+                    const value = Number(item.total_revenue || 0);
+                    const ratio = totalRevenue > 0 ? (value / totalRevenue * 100) : 0;
+                    return `
+                        <div class="platform-top-item">
+                            <span><span class="rank">${index + 1}</span>${escapeHtml(item.label)}</span>
+                            <span class="value">${formatNum(value)} (${ratio.toFixed(1)}%)</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+    }
+});
+</script>
+{% endblock %}

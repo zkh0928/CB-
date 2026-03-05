@@ -1,0 +1,445 @@
+{% extends 'base.html' %}
+
+{% block title %}文件上传 - 跨境电商财务系统{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-3">
+        <div class="col-md-12">
+            <div class="alert alert-info mb-0">
+                上传限制：单文件不超过 {{ max_single_mb|default(32)|int }}MB，
+                单次最多 {{ max_batch_files|default(50)|int }} 个文件，
+                请求总大小不超过 {{ max_total_mb|default(128)|int }}MB。
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0"><i class="bi bi-upload"></i> 上传平台账单</h5>
+                </div>
+                <div class="card-body">
+                    <form id="platformUploadForm" enctype="multipart/form-data">
+                        <div class="mb-3">
+                            <label for="platform" class="form-label">平台类型</label>
+                            <select class="form-select" id="platform" name="platform" required>
+                                <option value="amazon">Amazon</option>
+                                <option value="temu">Temu</option>
+                                <option value="shein">SHEIN</option>
+                                <option value="aliexpress">速卖通</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="platformFile" class="form-label">选择文件</label>
+                            <input type="file" class="form-control" id="platformFile" name="file" accept=".csv,.xlsx,.xls" required>
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-cloud-upload"></i> 上传文件
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0"><i class="bi bi-warehouse"></i> 上传仓库账单</h5>
+                </div>
+                <div class="card-body">
+                    <form id="warehouseUploadForm" enctype="multipart/form-data">
+                        <div class="mb-3">
+                            <label for="warehouse" class="form-label">仓库类型</label>
+                            <select class="form-select" id="warehouse" name="warehouse">
+                                <option value="">自动识别（推荐）</option>
+                                {% for w in warehouse_options %}
+                                <option value="{{ w }}">{{ w }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="warehouseFile" class="form-label">选择文件</label>
+                            <input type="file" class="form-control" id="warehouseFile" name="file" accept=".csv,.xlsx,.xls,.pdf" required>
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-cloud-upload"></i> 上传文件
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card border-success">
+                <div class="card-header bg-success text-white">
+                    <h5 class="card-title mb-0"><i class="bi bi-file-earmark-spreadsheet"></i> 导入 Phase2 标准化报表</h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted mb-3">
+                        适用于导入 <code>月度核算报表_Phase2.xlsx</code>。系统优先读取“平台收入汇总 + 仓库成本汇总”分别入库并重算利润；
+                        若缺少两表则回退读取“综合损益概览”。
+                    </p>
+                    <form id="phase2ImportForm" enctype="multipart/form-data">
+                        <div class="mb-3">
+                            <label for="phase2File" class="form-label">选择 Phase2 报表文件</label>
+                            <input type="file" class="form-control" id="phase2File" name="file" accept=".xlsx,.xls" required>
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-database-check"></i> 导入汇总数据
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0"><i class="bi bi-stack"></i> 批量上传</h5>
+                </div>
+                <div class="card-body">
+                    <form id="batchUploadForm" enctype="multipart/form-data">
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="batchType" class="form-label">批量解析模式</label>
+                                <select class="form-select" id="batchType" name="batch_type">
+                                    <option value="auto">自动识别</option>
+                                    <option value="platform">平台账单</option>
+                                    <option value="warehouse">仓库账单</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="batchPlatform" class="form-label">平台（平台模式）</label>
+                                <select class="form-select" id="batchPlatform" name="platform">
+                                    <option value="amazon">Amazon</option>
+                                    <option value="temu">Temu</option>
+                                    <option value="shein">SHEIN</option>
+                                    <option value="aliexpress">速卖通</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="batchWarehouse" class="form-label">仓库（仓库模式）</label>
+                                <select class="form-select" id="batchWarehouse" name="warehouse">
+                                    {% for w in warehouse_options %}
+                                    <option value="{{ w }}">{{ w }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="batchFiles" class="form-label">选择多个文件</label>
+                            <input type="file" class="form-control" id="batchFiles" name="files" accept=".csv,.xlsx,.xls,.pdf" multiple required>
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-stack"></i> 批量上传
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if current_user.is_admin() %}
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="card-title mb-0"><i class="bi bi-exclamation-triangle"></i> 数据清理（管理员）</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-2">
+                        清空后将删除系统内财务业务数据：平台收入、仓库成本、利润汇总。
+                    </p>
+                    <p class="text-muted mb-3">
+                        账号与权限不会删除。此操作不可恢复，请谨慎执行。
+                    </p>
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" value="1" id="clearUploadFiles">
+                        <label class="form-check-label" for="clearUploadFiles">
+                            同时清空已上传文件（uploads目录）
+                        </label>
+                    </div>
+                    <button type="button" class="btn btn-danger" id="resetFinanceDataBtn">
+                        <i class="bi bi-trash"></i> 清空财务数据
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0"><i class="bi bi-clock-history"></i> 上传历史</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>时间</th>
+                                    <th>文件名</th>
+                                    <th>类型</th>
+                                    <th>状态</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if upload_history %}
+                                {% for item in upload_history %}
+                                <tr>
+                                    <td>{{ item.created_at.strftime('%Y-%m-%d %H:%M:%S') if item.created_at else '-' }}</td>
+                                    <td>{{ item.filename }}</td>
+                                    <td>{{ item.type }}</td>
+                                    <td><span class="badge bg-success">{{ item.status }}</span></td>
+                                    <td>{{ item.record_count }} 条</td>
+                                </tr>
+                                {% endfor %}
+                                {% else %}
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted">暂无上传历史</td>
+                                </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const MAX_SINGLE_MB = {{ max_single_mb|default(32)|int }};
+    const MAX_TOTAL_MB = {{ max_total_mb|default(128)|int }};
+    const MAX_BATCH_FILES = {{ max_batch_files|default(50)|int }};
+    const MB = 1024 * 1024;
+
+    function getFilesSize(files) {
+        return Array.from(files || []).reduce((sum, file) => sum + (file?.size || 0), 0);
+    }
+
+    function validateSingleFile(fileInput, label) {
+        const file = fileInput?.files?.[0];
+        if (!file) return '请选择文件';
+        if (file.size > MAX_SINGLE_MB * MB) {
+            return `${label}超过单文件限制（${MAX_SINGLE_MB}MB）：${file.name}`;
+        }
+        return '';
+    }
+
+    function validateBatchFiles(fileInput) {
+        const files = Array.from(fileInput?.files || []);
+        if (files.length === 0) return '请选择文件';
+        if (files.length > MAX_BATCH_FILES) {
+            return `单次最多上传 ${MAX_BATCH_FILES} 个文件`;
+        }
+        const tooLarge = files.find(file => (file.size || 0) > MAX_SINGLE_MB * MB);
+        if (tooLarge) {
+            return `文件超过单文件限制（${MAX_SINGLE_MB}MB）：${tooLarge.name}`;
+        }
+        const totalSize = getFilesSize(files);
+        if (totalSize > MAX_TOTAL_MB * MB) {
+            return `本次上传总大小超过限制（${MAX_TOTAL_MB}MB）`;
+        }
+        return '';
+    }
+
+    function updateBatchSelectors() {
+        const mode = document.getElementById('batchType').value;
+        const p = document.getElementById('batchPlatform');
+        const w = document.getElementById('batchWarehouse');
+        if (mode === 'platform') {
+            p.disabled = false;
+            w.disabled = true;
+        } else if (mode === 'warehouse') {
+            p.disabled = true;
+            w.disabled = false;
+        } else {
+            p.disabled = true;
+            w.disabled = true;
+        }
+    }
+
+    async function parseUploadResponse(response) {
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || !data.success) {
+            throw new Error(data.error || `上传失败（HTTP ${response.status}）`);
+        }
+        return data;
+    }
+
+    const platformForm = document.getElementById('platformUploadForm');
+    platformForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const fileError = validateSingleFile(document.getElementById('platformFile'), '平台账单文件');
+        if (fileError) {
+            alert(fileError);
+            return;
+        }
+
+        const formData = new FormData(this);
+        fetch('/api/upload/platform', { method: 'POST', body: formData })
+            .then(parseUploadResponse)
+            .then(data => {
+                alert(data.message || ('文件上传成功，解析了 ' + data.count + ' 条记录'));
+                this.reset();
+                window.location.reload();
+            })
+            .catch(error => {
+                alert('上传失败: ' + error.message);
+            });
+    });
+
+    const warehouseForm = document.getElementById('warehouseUploadForm');
+    warehouseForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const fileError = validateSingleFile(document.getElementById('warehouseFile'), '仓库账单文件');
+        if (fileError) {
+            alert(fileError);
+            return;
+        }
+
+        const formData = new FormData(this);
+        fetch('/api/upload/warehouse', { method: 'POST', body: formData })
+            .then(parseUploadResponse)
+            .then(data => {
+                alert(data.message || ('文件上传成功，解析了 ' + data.count + ' 条记录'));
+                this.reset();
+                window.location.reload();
+            })
+            .catch(error => {
+                alert('上传失败: ' + error.message);
+            });
+    });
+
+    const batchForm = document.getElementById('batchUploadForm');
+    const batchType = document.getElementById('batchType');
+    batchType.addEventListener('change', updateBatchSelectors);
+    updateBatchSelectors();
+
+    batchForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const fileError = validateBatchFiles(document.getElementById('batchFiles'));
+        if (fileError) {
+            alert(fileError);
+            return;
+        }
+
+        const formData = new FormData(this);
+        fetch('/api/upload/batch', { method: 'POST', body: formData })
+            .then(parseUploadResponse)
+            .then(data => {
+                alert(
+                    '批量上传完成：上传成功 ' + data.uploaded_count +
+                    ' 个，解析入库 ' + (data.parsed_count || 0) +
+                    ' 个，失败 ' + data.failed_count + ' 个'
+                );
+                this.reset();
+                updateBatchSelectors();
+                window.location.reload();
+            })
+            .catch(error => {
+                alert('上传失败: ' + error.message);
+            });
+    });
+
+    const phase2Form = document.getElementById('phase2ImportForm');
+    phase2Form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const fileError = validateSingleFile(document.getElementById('phase2File'), 'Phase2 汇总文件');
+        if (fileError) {
+            alert(fileError);
+            return;
+        }
+
+        const formData = new FormData(this);
+        fetch('/api/upload/phase2-summary', { method: 'POST', body: formData })
+            .then(parseUploadResponse)
+            .then(data => {
+                const result = data.result || {};
+                alert(
+                    '导入完成：新增 ' + (result.inserted || 0) +
+                    ' 条，更新 ' + (result.updated || 0) +
+                    ' 条，涉及月份 ' + ((result.affected_months || []).join(', ') || '无')
+                );
+                this.reset();
+                window.location.reload();
+            })
+            .catch(error => {
+                alert('导入失败: ' + error.message);
+            });
+    });
+
+    const resetFinanceDataBtn = document.getElementById('resetFinanceDataBtn');
+    if (resetFinanceDataBtn) {
+        resetFinanceDataBtn.addEventListener('click', async function() {
+            const passFirstConfirm = confirm('该操作会删除已导入的财务数据，且不可恢复，是否继续？');
+            if (!passFirstConfirm) {
+                return;
+            }
+
+            const confirmText = prompt('请输入 RESET 进行最终确认');
+            if (confirmText === null) {
+                return;
+            }
+
+            const normalizedConfirm = String(confirmText || '').trim().toUpperCase();
+            if (normalizedConfirm !== 'RESET') {
+                alert('未通过确认，操作已取消。');
+                return;
+            }
+
+            const clearUploadFiles = Boolean(document.getElementById('clearUploadFiles')?.checked);
+            const originalText = this.innerHTML;
+            this.disabled = true;
+            this.innerHTML = '<i class="bi bi-hourglass-split"></i> 正在清空...';
+
+            try {
+                const response = await fetch('/api/upload/reset-data', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        confirm: normalizedConfirm,
+                        clear_upload_files: clearUploadFiles
+                    })
+                });
+                const data = await parseUploadResponse(response);
+                const result = data.result || {};
+                alert(
+                    '清空完成：平台收入 ' + (result.deleted_platform_rows || 0) +
+                    ' 条，仓库成本 ' + (result.deleted_cost_rows || 0) +
+                    ' 条，利润汇总 ' + (result.deleted_profit_rows || 0) +
+                    ' 条，删除上传文件 ' + (result.deleted_upload_files || 0) + ' 个。'
+                );
+                window.location.reload();
+            } catch (error) {
+                alert('清空失败: ' + error.message);
+            } finally {
+                this.disabled = false;
+                this.innerHTML = originalText;
+            }
+        });
+    }
+});
+</script>
+{% endblock %}
