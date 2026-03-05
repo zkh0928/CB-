@@ -16,10 +16,10 @@ from typing import Dict, Iterable, List, Optional, Tuple
 
 import pandas as pd
 
-from extensions import db
-from models.platform_revenue import PlatformRevenue
-from models.profit_summary import ProfitSummary
-from models.warehouse_cost import WarehouseCost
+from ..extensions import db
+from ..models.platform_revenue import PlatformRevenue
+from ..models.profit_summary import ProfitSummary
+from ..models.warehouse_cost import WarehouseCost
 
 
 @dataclass(frozen=True)
@@ -132,7 +132,7 @@ class Phase2ImportService:
             raise
 
         if affected_months:
-            from services.profit_service import ProfitService
+            from .profit_service import ProfitService
 
             profit_service = ProfitService()
             for year_month in sorted(affected_months):

@@ -10,10 +10,10 @@ from flask import Blueprint, current_app, jsonify, request
 from flask_login import current_user, login_required
 from werkzeug.exceptions import RequestEntityTooLarge
 from werkzeug.utils import secure_filename
-from extensions import cache, db
-from models.platform_revenue import PlatformRevenue
-from models.profit_summary import ProfitSummary
-from models.warehouse_cost import WarehouseCost
+from ..extensions import cache, db
+from ..models.platform_revenue import PlatformRevenue
+from ..models.profit_summary import ProfitSummary
+from ..models.warehouse_cost import WarehouseCost
 
 upload_bp = Blueprint("upload", __name__)
 
@@ -25,7 +25,7 @@ def _supported_warehouses():
     global _WAREHOUSE_CACHE
     if _WAREHOUSE_CACHE is None:
         try:
-            from services.file_service import FileService
+            from ..services.file_service import FileService
 
             _WAREHOUSE_CACHE = FileService().get_supported_warehouse_types()
         except Exception:
@@ -220,7 +220,7 @@ def upload_platform_file():
 
         filename, filepath = _save_upload_file(file)
 
-        from services.file_service import FileService
+        from ..services.file_service import FileService
 
         file_service = FileService()
         try:
@@ -272,7 +272,7 @@ def upload_warehouse_file():
 
         filename, filepath = _save_upload_file(file)
 
-        from services.file_service import FileService
+        from ..services.file_service import FileService
 
         file_service = FileService()
         try:
@@ -332,7 +332,7 @@ def upload_phase2_summary():
 
         filename, filepath = _save_upload_file(file)
 
-        from services.phase2_import_service import Phase2ImportService
+        from ..services.phase2_import_service import Phase2ImportService
 
         import_result = Phase2ImportService().import_profit_summary(filepath)
         return jsonify(
@@ -441,7 +441,7 @@ def upload_batch_files():
         parsed_files = []
         accepted_files = []
         total_size = 0
-        from services.file_service import FileService
+        from ..services.file_service import FileService
         file_service = FileService()
 
         # First pass: validate all files before writing to disk.

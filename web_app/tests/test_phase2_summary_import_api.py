@@ -10,15 +10,14 @@ import pandas as pd
 
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
-WEB_APP_DIR = ROOT_DIR / "web_app"
-if str(WEB_APP_DIR) not in sys.path:
-    sys.path.insert(0, str(WEB_APP_DIR))
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
 
-from app import create_app  # noqa: E402
-from extensions import db  # noqa: E402
-from models.platform_revenue import PlatformRevenue  # noqa: E402
-from models.profit_summary import ProfitSummary  # noqa: E402
-from models.warehouse_cost import WarehouseCost  # noqa: E402
+from web_app.app import create_app  # noqa: E402
+from web_app.extensions import db  # noqa: E402
+from web_app.models.platform_revenue import PlatformRevenue  # noqa: E402
+from web_app.models.profit_summary import ProfitSummary  # noqa: E402
+from web_app.models.warehouse_cost import WarehouseCost  # noqa: E402
 
 
 class Phase2SummaryImportApiTests(unittest.TestCase):

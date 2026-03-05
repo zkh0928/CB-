@@ -4,10 +4,10 @@
 """
 from decimal import Decimal
 from datetime import datetime
-from models.platform_revenue import PlatformRevenue
-from models.warehouse_cost import WarehouseCost
-from models.profit_summary import ProfitSummary
-from extensions import db
+from ..models.platform_revenue import PlatformRevenue
+from ..models.warehouse_cost import WarehouseCost
+from ..models.profit_summary import ProfitSummary
+from ..extensions import db
 from sqlalchemy import func
 
 

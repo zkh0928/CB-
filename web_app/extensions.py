@@ -18,7 +18,7 @@ login_manager.session_protection = 'strong'
 @login_manager.user_loader
 def load_user(user_id):
     """加载用户"""
-    from models.user import User
+    from .models.user import User
     return User.query.get(int(user_id))
 
 # 缓存

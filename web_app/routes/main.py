@@ -6,10 +6,10 @@ import os
 
 from flask import Blueprint, render_template, request, current_app
 from flask_login import login_required
-from models.platform_revenue import PlatformRevenue
-from models.warehouse_cost import WarehouseCost
-from models.profit_summary import ProfitSummary
-from extensions import db
+from ..models.platform_revenue import PlatformRevenue
+from ..models.warehouse_cost import WarehouseCost
+from ..models.profit_summary import ProfitSummary
+from ..extensions import db
 
 main_bp = Blueprint('main', __name__)
 
@@ -103,7 +103,7 @@ def _load_available_months():
 
 def _ensure_profit_summary(month: str = ""):
     """确保利润汇总与收入/成本可用（收入-支出=利润）。"""
-    from services.profit_service import ProfitService
+    from ..services.profit_service import ProfitService
 
     service = ProfitService()
     if month:
@@ -224,7 +224,7 @@ def index():
 @login_required
 def upload_page():
     """文件上传页面"""
-    from services.file_service import FileService
+    from ..services.file_service import FileService
 
     warehouse_options = FileService().get_supported_warehouse_types()
     upload_history = _load_upload_history(limit=100)

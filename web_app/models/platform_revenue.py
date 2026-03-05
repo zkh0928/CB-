@@ -4,7 +4,7 @@
 """
 from datetime import datetime
 from decimal import Decimal
-from extensions import db
+from ..extensions import db
 
 
 class PlatformRevenue(db.Model):

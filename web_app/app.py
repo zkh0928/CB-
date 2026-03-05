@@ -5,7 +5,7 @@ Flask主应用
 import os
 from flask import Flask, jsonify, request
 from werkzeug.exceptions import RequestEntityTooLarge
-from config import config
+from .config import config
 
 
 def create_app(config_name='default'):
@@ -18,17 +18,17 @@ def create_app(config_name='default'):
         os.makedirs(app.config['UPLOAD_FOLDER'])
     
     # 初始化扩展
-    from extensions import db, login_manager, cache
+    from .extensions import db, login_manager, cache
     db.init_app(app)
     login_manager.init_app(app)
     cache.init_app(app)
     
     # 注册蓝图
-    from routes.main import main_bp
-    from routes.upload import upload_bp
-    from routes.report import report_bp
-    from routes.analysis import analysis_bp
-    from routes.auth import auth_bp
+    from .routes.main import main_bp
+    from .routes.upload import upload_bp
+    from .routes.report import report_bp
+    from .routes.analysis import analysis_bp
+    from .routes.auth import auth_bp
     
     app.register_blueprint(main_bp)
     app.register_blueprint(upload_bp, url_prefix='/api/upload')
@@ -54,7 +54,7 @@ def create_app(config_name='default'):
         db.create_all()
         
         # 创建默认管理员用户
-        from models.user import User
+        from .models.user import User
         if User.query.filter_by(username='admin').first() is None:
             admin = User(username='admin', role='admin')
             admin.set_password('admin123')
@@ -65,8 +65,6 @@ def create_app(config_name='default'):
 
 
 # 创建应用实例
-app = create_app(os.getenv('FLASK_ENV', 'development'))
-
-
 if __name__ == '__main__':
+    app = create_app(os.getenv('FLASK_ENV', 'development'))
     app.run(debug=True, host='0.0.0.0', port=5000)

@@ -4,10 +4,10 @@
 """
 from flask import Blueprint, request, jsonify, send_file, current_app
 from flask_login import login_required
-from models.platform_revenue import PlatformRevenue
-from models.warehouse_cost import WarehouseCost
-from models.profit_summary import ProfitSummary
-from extensions import db
+from ..models.platform_revenue import PlatformRevenue
+from ..models.warehouse_cost import WarehouseCost
+from ..models.profit_summary import ProfitSummary
+from ..extensions import db
 from sqlalchemy import func
 from datetime import datetime
 import pandas as pd

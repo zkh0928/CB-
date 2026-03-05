@@ -16,9 +16,9 @@ import re
 project_root = Path(__file__).parent.parent.parent
 sys.path.insert(0, str(project_root))
 
-from models.platform_revenue import PlatformRevenue
-from models.warehouse_cost import WarehouseCost
-from extensions import db
+from ..models.platform_revenue import PlatformRevenue
+from ..models.warehouse_cost import WarehouseCost
+from ..extensions import db
 
 
 class FileService:
@@ -682,7 +682,7 @@ class FileService:
         return not protected_by_phase2
 
     def _recalculate_profit_for_months(self, months: set) -> None:
-        from services.profit_service import ProfitService
+        from .profit_service import ProfitService
 
         service = ProfitService()
         for month in sorted({m for m in months if m}):

@@ -4,10 +4,10 @@
 """
 from flask import Blueprint, request, jsonify
 from flask_login import login_required
-from models.profit_summary import ProfitSummary
-from models.platform_revenue import PlatformRevenue
-from models.warehouse_cost import WarehouseCost
-from extensions import db
+from ..models.profit_summary import ProfitSummary
+from ..models.platform_revenue import PlatformRevenue
+from ..models.warehouse_cost import WarehouseCost
+from ..extensions import db
 import re
 
 analysis_bp = Blueprint('analysis', __name__)
@@ -207,7 +207,7 @@ def analyze_trend():
 
         # 调用LLM分析
         try:
-            from services.llm_service import LLMAnalyzer
+            from ..services.llm_service import LLMAnalyzer
             llm = LLMAnalyzer()
             analysis = llm.analyze_profit_trend(profit_data)
             
@@ -349,7 +349,7 @@ def generate_report():
         
         # 调用LLM生成报告
         try:
-            from services.llm_service import LLMAnalyzer
+            from ..services.llm_service import LLMAnalyzer
             llm = LLMAnalyzer()
             report = llm.generate_monthly_report(summary_data)
             
@@ -444,7 +444,7 @@ def smart_qa():
         
         # 调用LLM回答
         try:
-            from services.llm_service import LLMAnalyzer
+            from ..services.llm_service import LLMAnalyzer
             llm = LLMAnalyzer()
             answer = llm.smart_qa(question, context_data)
             
